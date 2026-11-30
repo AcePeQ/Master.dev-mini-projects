@@ -9,6 +9,7 @@ const resultsCount = document.querySelector("#results-count");
 const emptyState = document.querySelector("#empty-state");
 const notification = document.querySelector("#notification");
 let nextTicketId = 103;
+let modalTrigger = null;
 
 function announce(message) {
   notification.textContent = message;
@@ -34,16 +35,50 @@ function openModal(trigger) {
   modal.hidden = false;
   document.body.classList.add("has-modal");
   // TODO blok 2: zapamiętaj wywołujący element, zadbaj o tło i fokus.
+  modalTrigger = trigger;
+  pageShell.inert = true;
+
+  requestForm.querySelector("#request-title").focus();
 }
 
 function closeModal() {
   modal.hidden = true;
   document.body.classList.remove("has-modal");
   // TODO blok 2: przywróć interakcję z tłem i odpowiedni fokus.
+  pageShell.inert = false;
+  modalTrigger.focus();
+  modalTrigger = null;
 }
 
 function handleModalKeydown(event) {
+  if (modal.hidden) return;
   // TODO blok 2: Escape oraz Tab / Shift+Tab w otwartym modalu.
+  if (event.key === "Escape") {
+    closeModal();
+  }
+
+  if (event.key === "Tab") {
+    const modalEl = document.querySelector("#ticket-modal");
+    const activeFocusableEl = document.activeElement;
+    const keyboardfocusableElements = [
+      ...modalEl.querySelectorAll(
+        'a, button, input, textarea, select, details, [tabindex]:not([tabindex="-1"])'
+      )].filter(el => !el.hasAttribute("disabled"));
+
+    console.log(keyboardfocusableElements)
+
+    if (event.shiftKey) {
+      if (activeFocusableEl === keyboardfocusableElements[0]) {
+        event.preventDefault();
+        keyboardfocusableElements[keyboardfocusableElements.length - 1].focus();
+      }
+    } else {
+      if (activeFocusableEl === keyboardfocusableElements[keyboardfocusableElements.length - 1]) {
+        event.preventDefault();
+        keyboardfocusableElements[0].focus();
+      }
+    }
+  }
 }
 
 function addTicket({ title, description }) {
