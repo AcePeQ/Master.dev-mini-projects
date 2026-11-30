@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="FixDesk — ćwiczenie z audytu i naprawy dostępności panelu zgłoszeń." />
+  <title>FixDesk — panel zgłoszeń</title>
+  <link rel="stylesheet" href="./style.css" />
+  <script src="./app.js" defer></script>
+</head>
+<body>
+  <div id="page-shell">
+    <a class="skip-link" href="#main">Przejdź do treści</a>
+    <header class="site-header"><div class="container header-layout"><a class="brand" href="#main"><img src="./assets/brand-mark.svg" width="32" height="32" /><span>FixDesk<span class="brand-dot" aria-hidden="true">.</span></span></a><nav aria-label="Nawigacja główna"><ul class="navigation-list"><li><a href="#tickets">Zgłoszenia</a></li><li><a href="#help">Pomoc</a></li></ul></nav></div></header>
+
+    <div id="main" class="container main-content" tabindex="-1">
+      <div class="page-heading"><div><p class="eyebrow">Obsługa biura</p><p class="page-title">Zgłoszenia pod kontrolą.</p><p class="page-description">Przeglądaj problemy ze sprzętem i przekazuj nowe zgłoszenia do zespołu wsparcia.</p></div><div class="button button-primary" role="button" tabindex="0" aria-label="Otwórz" data-action="open-modal">Nowe zgłoszenie <span aria-hidden="true">+</span></div></div>
+
+      <form id="filters-form" class="filters-panel">
+        <div class="field search-field"><label class="field-label" for="search">Szukaj<span class="visually-hidden"> zgłoszenia po tytule lub numerze</span></label><input id="search" name="search" type="search" placeholder="Tytuł lub numer zgłoszenia" /></div>
+        <div class="field status-field"><label class="field-label" for="ticket-status">Status</label><select id="status-filter" name="status"><option value="all">Wszystkie</option><option value="open">Otwarte</option><option value="closed">Zamknięte</option></select></div>
+        <button class="button button-secondary" type="submit" aria-label="Szukaj">Zastosuj filtry</button>
+      </form>
+
+      <section id="tickets" class="tickets-section" aria-labelledby="tickets-title">
+        <div class="section-heading"><p id="tickets-title" class="section-title">Ostatnie zgłoszenia</p><p id="results-count" class="muted">2 zgłoszenia</p></div>
+        <p id="notification" class="notification"></p>
+        <p id="empty-state" class="empty-state" hidden>Brak zgłoszeń spełniających kryteria.</p>
+        <ul id="ticket-list" class="ticket-list">
+          <li class="ticket-card" data-ticket data-id="101" data-status="open"><article aria-labelledby="ticket-101-title"><div class="ticket-header"><span class="ticket-id">#101</span><span class="status-badge" data-field="status">Otwarte</span></div><h3 id="ticket-101-title" class="ticket-title">Drukarka zatrzymuje wydruk</h3><p class="ticket-description">Problem występuje przy drukowaniu dokumentów na recepcji.</p><img class="ticket-image" src="./assets/printer-error.svg" width="480" height="180" /><div class="ticket-footer"><p class="muted">Recepcja · Ola Kowalska</p><button class="text-button" type="button" data-action="toggle-status">Zamknij zgłoszenie #101</button></div></article></li>
+          <li class="ticket-card" data-ticket data-id="102" data-status="open"><article aria-labelledby="ticket-102-title"><div class="ticket-header"><span class="ticket-id">#102</span><span class="status-badge" data-field="status">Otwarte</span></div><h3 id="ticket-102-title" class="ticket-title">Zrywa połączenie Wi-Fi</h3><p class="ticket-description">W sali spotkań połączenie rozłącza się podczas rozmów wideo. Problem zgłoszono do administratora sieci.</p><div class="ticket-summary"><p>Ostatnia aktualizacja</p><strong>Administrator sprawdza konfigurację punktu dostępowego.</strong></div><div class="ticket-footer"><p class="muted">Sala spotkań · Jan Nowak</p><button class="text-button" type="button" data-action="toggle-status">Zamknij zgłoszenie #102</button></div></article></li>
+        </ul>
+      </section>
+
+      <section id="help" class="help-panel" aria-labelledby="help-title"><h2 id="help-title">Jak opisać problem?</h2><p>Podaj miejsce wystąpienia problemu, nazwę urządzenia i treść wyświetlanego komunikatu. Nie umieszczaj w zgłoszeniu haseł.</p></section>
+    </div>
+    <footer class="site-footer container"><p>FixDesk — projekt ćwiczeniowy. Zmiany są lokalne i znikają po odświeżeniu.</p></footer>
+  </div>
+
+  <div id="ticket-modal" class="modal-shell" hidden>
+    <div class="modal-backdrop" data-action="close-modal"></div>
+    <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <div class="modal-heading"><p id="modal-title" class="modal-title">Nowe zgłoszenie</p><button class="icon-button" type="button" data-action="close-modal"><span aria-hidden="true">×</span></button></div>
+      <p class="modal-description">Opisz problem, a zespół wsparcia zajmie się jego sprawdzeniem.</p>
+      <form id="request-form">
+        <div class="field"><p class="field-label">Tytuł zgłoszenia (wymagane)</p><input id="request-title" name="title" type="text" required minlength="3" tabindex="2" /></div>
+        <div class="field"><label class="field-label" for="contact-email">Adres e-mail (wymagane)</label><input id="request-email" name="email" type="email" autocomplete="email" required tabindex="1" aria-describedby="email-help" /><p id="email-help" class="field-hint">Użyjemy go, aby odpowiedzieć w sprawie zgłoszenia.</p></div>
+        <div class="field"><label class="field-label" for="request-description">Opis problemu (opcjonalnie)</label><textarea id="request-description" name="description" rows="3"></textarea></div>
+        <div class="modal-actions"><button class="button button-secondary" type="button" data-action="close-modal">Anuluj</button><button class="button button-primary" type="submit">Dodaj zgłoszenie</button></div>
+        <p class="demo-note">To demonstracja. Formularz nie wysyła danych do serwera.</p>
+      </form>
+    </div>
+  </div>
+
+  <template id="ticket-template"><li class="ticket-card" data-ticket><article><div class="ticket-header"><span class="ticket-id" data-field="id"></span><span class="status-badge" data-field="status">Otwarte</span></div><h3 class="ticket-title" data-field="title"></h3><p class="ticket-description" data-field="description"></p><div class="ticket-footer"><p class="muted">Nowe zgłoszenie</p><button class="text-button" type="button" data-action="toggle-status"></button></div></article></li></template>
+</body>
+</html>
