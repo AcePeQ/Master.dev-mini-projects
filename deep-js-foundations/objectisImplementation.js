@@ -1,5 +1,23 @@
 function sameValue(left, right) {
   // Twoja implementacja.
+  if (left !== left && right !== right) {
+    console.log(true)
+    return true;
+  }
+
+  if (left === 0 && right === 0) {
+    console.log(1 / left === 1 / right)
+    return 1 / left === 1 / right;
+  }
+
+  if (left === right) {
+    console.log(true)
+    return true;
+  }
+
+
+  console.log(false)
+  return false;
 }
 
 const record = { id: 1 };
