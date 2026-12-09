@@ -1,49 +1,75 @@
-function createNotificationCenter(customerName) {
-  let sentCount = 0;
+function preparePriceReader() {
+  let price = 100;
+  const label = `Cena: ${price}`;
 
-  function setCustomerName(name) {
-    customerName = name;
+  function read() {
+    return [price, label];
   }
 
-  function prepare(orderId, status) {
-    return function () {
-      sentCount++;
-      return `${customerName}: zamówienie #${orderId} - ${status}`;
-    }
+  price = 120;
+
+  return read;
+}
+
+const readPrice = preparePriceReader();
+
+console.log(readPrice());
+
+/*
+Co zostanie wypisane? Wyjaśnij, dlaczego oba elementy wyniku mogą przedstawiać różne ceny.
+
+Wynika to z live bindingu który zapewaniny jest przez Closure oraz lexical scope. Closure to funkcja która zapamiętuje otaczające je lexykalne środowisko. W momencie tworzenia mamy let price = 100 następnie zapisujemy Cena o odwołanie się do ceny odwołujemy się wtedy w tamtym momencie jaka wartość jest w zmiennej price. Ale w dalszej części kodu mam zmiane gdzie prcie = 120. W consol log dostajemy: 120, "Cena: 100" ponieważ closure nie robi snapshota wartości a dosłownie ma dostęp do "zywego" środowiska lexykalnego. 
+*/
+
+function createQuota(limit) {
+  const publicAPI = {
+    use,
+    getRemaining
   }
 
-  function getSentCount() {
-    return sentCount;
+  return publicAPI;
+
+  function use(amount) {
+    if (limit < amount) return false;
+    limit = limit - amount;
+    return true;
   }
 
-  return {
-    setCustomerName,
-    prepare,
-    getSentCount,
+  function getRemaining() {
+    return limit;
   }
 }
 
-const center = createNotificationCenter("Ola");
+const first = createQuota(5);
+const second = createQuota(5);
 
-const notifyCreated = center.prepare(101, "przyjęte");
-const notifyReady = center.prepare(102, "gotowe do odbioru");
+console.log(first.use(3));        // true
+console.log(first.use(3));        // false
+console.log(first.getRemaining()); // 2
+console.log(second.getRemaining()); // 5
 
-console.log(center.getSentCount()); // 0
 
-center.setCustomerName("Jan");
+/*
+Zadanie 3
 
-console.log(notifyCreated());
-// "Jan: zamówienie #101 — przyjęte"
+Kolejność:
 
-center.setCustomerName("Ewa");
+"Uruchomiono magazyn";
+5,
+4,
+5,
 
-console.log(notifyReady());
-// "Ewa: zamówienie #102 — gotowe do odbioru"
+Ostatnia linijka nie zadziała ponieważ stara się odwołać co zmiennej w swoim socpie który nie istnieje. To ze mamy importowanązmienną jest to jej referencja ale jest ona read-only
 
-console.log(notifyCreated());
-// "Ewa: zamówienie #101 — przyjęte"
 
-console.log(center.getSentCount()); // 3
 
-const otherCenter = createNotificationCenter("Tomek");
-console.log(otherCenter.getSentCount()); // 0
+
+
+
+
+
+
+
+
+
+*/
