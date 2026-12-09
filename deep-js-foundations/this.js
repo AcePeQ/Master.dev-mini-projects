@@ -29,11 +29,12 @@ ConsoleLogi:
 */
 
 function changeStock(amount) {
-  if ((this.stock - Math.abs(amount)) < 0) return false;
+  const nextStock = this.stock + amount;
 
-  this.stock = amount > 0 ? this.stock + Math.abs(amount) : this.stock - Math.abs(amount);
+  if (nextStock < 0) return false;
 
-  return this.stock;
+  this.stock = nextStock;
+  return nextStock;
 }
 
 
@@ -70,7 +71,10 @@ const account = {
   },
 };
 
-console.log(runOperation(account.getBalance.bind(account)));
+console.log(runOperation(function () {
+  const result = account.getBalance.call(account);
+  return result;
+}));
 
 /*
   Wyjaśnij przyczynę błędu i napraw ostatnią linię, zmieniając wyłącznie argument przekazywany do runOperation.
