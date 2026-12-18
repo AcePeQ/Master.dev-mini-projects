@@ -89,8 +89,31 @@ class RequestTicket extends Ticket {
   }
 }
 
-
+const ticketSystem = new TicketSystem();
 const incident = new IncidentTicket("001", "Test", "Test", "TestPerson", "low");
 const request = new RequestTicket("002", "Test", "Test", "TestPerson", "medium");
 
+ticketSystem.addTicket(incident);
+ticketSystem.addTicket(request);
 
+
+
+
+console.assert(incident.changePriority("critical") === true, "Change priority to critical");
+console.assert(request.changePriority("low") === true, "Change priority to low");
+
+console.assert(ticketSystem.addTicket(new IncidentTicket("001", "Test", "Test", "TestPerson", "low")) === false, "Add new Incident Ticket with ID 001");
+console.assert(ticketSystem.addTicket(new RequestTicket("001", "Test", "Test", "TestPerson", "low")) === false, "Add new Request ticket with id001");
+
+console.assert(incident.changeStatus() === false, "status new")
+console.assert(incident.changeStatus() === false, "status in progress")
+
+incident.setTechnician("Jarek");
+console.assert(incident.technician === "Jarek");
+
+console.assert(incident.changeStatus() === true, "status new")
+console.assert(incident.status === "in_progress");
+console.assert(incident.changeStatus() === true, "status in progress")
+console.assert(incident.status === "resolved");
+console.assert(incident.changeStatus() === false, "status resolved")
+console.assert(incident.changeStatus() === false, "status resolved")
