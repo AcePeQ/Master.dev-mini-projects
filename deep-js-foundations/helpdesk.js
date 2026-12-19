@@ -1,5 +1,5 @@
 class TicketSystem {
-  static #statusEnum = {
+  static #priorityEnum = {
     "critical": 4,
     "high": 3,
     "medium": 2,
@@ -23,10 +23,6 @@ class TicketSystem {
     return ticket ? ticket : false;
   }
 
-  getSummary() {
-
-  }
-
   getTicketsByStatus(status) {
     return this.tickets.filter(ticket => ticket.status === status);
   }
@@ -36,7 +32,14 @@ class TicketSystem {
   }
 
   getSortedTicketsByPriority() {
+    const unresolvedTickets = this.tickets.filter(ticket => ticket.status !== "resolved");
 
+    return unresolvedTickets.sort((a, b) => {
+      const ticket1PriorityNumber = TicketSystem.#priorityEnum[a.priority];
+      const ticket2PriorityNumber = TicketSystem.#priorityEnum[b.priority];
+
+      return ticket2PriorityNumber - ticket1PriorityNumber;
+    })
   }
 
   getStatusStats() {
@@ -60,6 +63,17 @@ class Ticket {
     this.priority = priority;
     this.status = "new";
     this.technician = null;
+  }
+
+  getSummary(type, typeDetails) {
+    return `
+        ${this.id}: ${this.title}
+        ${this.status.replace("_", " ")}, ${this.priority}
+        ${type}: ${typeDetails}
+        Person who sent a ticket: ${this.person}
+        Technician who was assigned for the ticket: ${this.technician ?? "Unassigned"}
+        Details: ${this.description}
+      `
   }
 
   setTechnician(technician) {
@@ -102,6 +116,10 @@ class IncidentTicket extends Ticket {
 
     return super.changePriority(priority);
   }
+
+  getSummary() {
+    return super.getSummary("Incident", this.affectedSystem)
+  }
 }
 
 class RequestTicket extends Ticket {
@@ -112,6 +130,10 @@ class RequestTicket extends Ticket {
 
     super(id, title, description, person, priority)
     this.serviceType = type;
+  }
+
+  getSummary() {
+    return super.getSummary("Request", this.serviceType)
   }
 
   changePriority(priority) {
