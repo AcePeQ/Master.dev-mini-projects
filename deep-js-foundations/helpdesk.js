@@ -1,4 +1,11 @@
 class TicketSystem {
+  static #statusEnum = {
+    "critical": 4,
+    "high": 3,
+    "medium": 2,
+    "low": 1,
+  }
+
   constructor() {
     this.tickets = [];
   }
@@ -18,6 +25,29 @@ class TicketSystem {
 
   getSummary() {
 
+  }
+
+  getTicketsByStatus(status) {
+    return this.tickets.filter(ticket => ticket.status === status);
+  }
+
+  getTicketsByTechnician(technicianName) {
+    return this.tickets.filter(ticket => ticket.technician === technicianName);
+  }
+
+  getSortedTicketsByPriority() {
+
+  }
+
+  getStatusStats() {
+    return this.tickets.reduce((acc, ticket) => {
+      acc[ticket.status] += 1;
+      return acc;
+    }, {
+      "new": 0,
+      "in_progress": 0,
+      "resolved": 0
+    })
   }
 }
 
@@ -60,10 +90,11 @@ class Ticket {
 class IncidentTicket extends Ticket {
   static #availablePriorities = ["low", "medium", "high", "critical"];
 
-  constructor(id, title, description, person, priority) {
+  constructor(id, title, description, person, priority, system) {
     if (!IncidentTicket.#availablePriorities.includes(priority)) throw new Error("Invalid priority!");
 
     super(id, title, description, person, priority)
+    this.affectedSystem = system;
   }
 
   changePriority(priority) {
@@ -76,10 +107,11 @@ class IncidentTicket extends Ticket {
 class RequestTicket extends Ticket {
   static #availablePriorities = ["low", "medium", "high"];
 
-  constructor(id, title, description, person, priority) {
+  constructor(id, title, description, person, priority, type) {
     if (!RequestTicket.#availablePriorities.includes(priority)) throw new Error("Invalid priority!");
 
     super(id, title, description, person, priority)
+    this.serviceType = type;
   }
 
   changePriority(priority) {
@@ -90,20 +122,29 @@ class RequestTicket extends Ticket {
 }
 
 const ticketSystem = new TicketSystem();
-const incident = new IncidentTicket("001", "Test", "Test", "TestPerson", "low");
-const request = new RequestTicket("002", "Test", "Test", "TestPerson", "medium");
+const incident = new IncidentTicket("001", "Test", "Test", "TestPerson", "low", "Email");
+const request = new RequestTicket("002", "Test", "Test", "TestPerson", "medium", "Account creation");
 
 ticketSystem.addTicket(incident);
 ticketSystem.addTicket(request);
 
 
+console.assert(incident.id === "001", true)
+console.assert(incident.description === "Test", true)
+console.assert(incident.title === "Test", true)
+console.assert(incident.person === "TestPerson", true)
+console.assert(incident.priority === "low", true)
 
+console.assert(ticketSystem.findTicketById("001") === incident, true);
+console.assert(ticketSystem.findTicketById("004") === false, true);
 
 console.assert(incident.changePriority("critical") === true, "Change priority to critical");
 console.assert(request.changePriority("low") === true, "Change priority to low");
 
 console.assert(ticketSystem.addTicket(new IncidentTicket("001", "Test", "Test", "TestPerson", "low")) === false, "Add new Incident Ticket with ID 001");
 console.assert(ticketSystem.addTicket(new RequestTicket("001", "Test", "Test", "TestPerson", "low")) === false, "Add new Request ticket with id001");
+
+console.log(ticketSystem.tickets);
 
 console.assert(incident.changeStatus() === false, "status new")
 console.assert(incident.changeStatus() === false, "status in progress")
